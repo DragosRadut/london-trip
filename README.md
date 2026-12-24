@@ -85,12 +85,18 @@ Two fallbacks, in order of preference:
 
 ## The one file you edit
 
-[config.js](config.js) holds the trip dates, the twelve participants and the two
-stays. Change it and restart:
+[config.js](config.js) holds the trip dates, the twelve participants, the two
+stays and the photo album link. It is bind-mounted into the container, so an
+edit on the server needs only a restart — no rebuild, no recompiling
+better-sqlite3:
 
 ```bash
+nano config.js
 docker compose restart app
 ```
+
+(If you edit it locally instead, `git push`, then `git pull` on the server
+before restarting.)
 
 Three things to know:
 

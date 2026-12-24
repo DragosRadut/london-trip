@@ -16,6 +16,10 @@ services:
     volumes:
       - trip-data:/data          # SQLite lives here and survives rebuilds
       - ./seed:/app/seed:ro      # drop a new trip.ics in and re-seed, no rebuild
+      # Dates, people, stays and the album link, editable without a rebuild.
+      # The file is in the repo, so it always exists; if it ever did not,
+      # Docker would silently create a DIRECTORY here and the app would not boot.
+      - ./config.js:/app/config.js:ro
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
