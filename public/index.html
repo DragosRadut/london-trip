@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1026">
+<meta name="color-scheme" content="dark">
+<title>London Trip</title>
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🎄</text></svg>">
+</head>
+<body>
+
+<!-- Who are you? ------------------------------------------------------- -->
+<div id="whoScreen" class="who-screen" hidden>
+  <div class="who-inner">
+    <h1 class="display">Who are you?</h1>
+    <p class="who-sub">Just so we know who's going to what. Tap your name.</p>
+    <div id="whoGrid" class="who-grid"></div>
+  </div>
+</div>
+
+<!-- App ----------------------------------------------------------------- -->
+<div id="app" hidden>
+
+  <header class="header">
+    <div class="header-sky" aria-hidden="true">
+      <canvas id="snow" class="snow"></canvas>
+      <svg class="skyline" viewBox="0 0 400 70" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <g fill="currentColor">
+          <!-- terrace -->
+          <rect x="0" y="54" width="400" height="16"/>
+          <!-- Big Ben -->
+          <rect x="36" y="18" width="13" height="37"/>
+          <rect x="34" y="22" width="17" height="3"/>
+          <rect x="38" y="12" width="9" height="7"/>
+          <circle cx="42.5" cy="27" r="3.4" fill="#0B1026"/>
+          <circle cx="42.5" cy="27" r="1.1"/>
+          <path d="M42.5 4 L45 12 H40 Z"/>
+          <!-- Parliament -->
+          <rect x="52" y="38" width="34" height="17"/>
+          <rect x="56" y="33" width="3" height="6"/><rect x="63" y="31" width="3" height="8"/>
+          <rect x="70" y="33" width="3" height="6"/><rect x="78" y="30" width="4" height="9"/>
+          <!-- London Eye -->
+          <circle cx="137" cy="30" r="21" fill="none" stroke="currentColor" stroke-width="2.4"/>
+          <circle cx="137" cy="30" r="2.6"/>
+          <g stroke="currentColor" stroke-width="1.1">
+            <line x1="137" y1="9"  x2="137" y2="51"/><line x1="116" y1="30" x2="158" y2="30"/>
+            <line x1="122" y1="15" x2="152" y2="45"/><line x1="152" y1="15" x2="122" y2="45"/>
+            <line x1="127" y1="11" x2="147" y2="49"/><line x1="147" y1="11" x2="127" y2="49"/>
+            <line x1="118" y1="20" x2="156" y2="40"/><line x1="118" y1="40" x2="156" y2="20"/>
+          </g>
+          <path d="M133 51 L137 33 L141 51 Z"/>
+          <!-- The Shard -->
+          <path d="M196 55 L203 6 L210 55 Z"/>
+          <!-- Gherkin -->
+          <path d="M228 55 C226 34 232 20 236 14 C240 20 246 34 244 55 Z"/>
+          <!-- St Paul's -->
+          <rect x="268" y="40" width="30" height="15"/>
+          <path d="M268 40 C270 26 296 26 298 40 Z"/>
+          <rect x="281" y="16" width="4" height="9"/>
+          <circle cx="283" cy="13" r="2.6"/>
+          <!-- Tower Bridge -->
+          <rect x="324" y="30" width="11" height="25"/><rect x="356" y="30" width="11" height="25"/>
+          <path d="M329 24 L332 30 H327 Z"/><path d="M361 24 L364 30 H359 Z"/>
+          <rect x="335" y="34" width="21" height="2.6"/>
+          <rect x="335" y="45" width="21" height="2.2"/>
+          <rect x="367" y="48" width="33" height="3"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="header-bar">
+      <div class="header-text">
+        <h1 id="tripName" class="trip-name display">London Trip</h1>
+        <p id="countdown" class="countdown"></p>
+      </div>
+      <button id="switchBtn" class="ghost-btn" type="button">
+        <span id="meAvatar" class="avatar avatar-sm"></span>
+        <span class="switch-label">Not you?<br><strong>Switch</strong></span>
+      </button>
+    </div>
+
+    <button id="clockBtn" class="clock" type="button" aria-live="polite">
+      <span class="clock-main"><strong id="clockLondon">--:--</strong> <span class="clock-tag">London time</span></span>
+      <span id="clockLocal" class="clock-local"></span>
+    </button>
+  </header>
+
+  <div id="conn" class="conn" hidden>Reconnecting…</div>
+
+  <main id="main" class="main">
+
+    <!-- Home ---------------------------------------------------------- -->
+    <section id="view-home" class="view">
+      <h2 class="section-title">Up next</h2>
+      <div id="upcoming" class="card upcoming"></div>
+
+      <h2 class="section-title">Where we're staying</h2>
+      <div id="stays"></div>
+
+      <a class="big-btn" href="#/calendar">Open the calendar</a>
+      <p class="fine">Open to anyone with the link. Your name is just a label — nothing here is locked.</p>
+    </section>
+
+    <!-- Calendar ------------------------------------------------------ -->
+    <section id="view-calendar" class="view" hidden>
+      <div class="cal-controls">
+        <div class="seg" role="tablist" aria-label="Calendar view">
+          <button id="tabDay" class="seg-btn" role="tab" type="button">Day</button>
+          <button id="tabAgenda" class="seg-btn" role="tab" type="button">Agenda</button>
+        </div>
+        <label class="filter">
+          <input id="mineOnly" type="checkbox">
+          <span>Only mine</span>
+        </label>
+      </div>
+
+      <div id="dayStrip" class="day-strip" role="tablist" aria-label="Trip days"></div>
+
+      <div id="dayView">
+        <div class="day-head">
+          <button id="prevDay" class="arrow" type="button" aria-label="Previous day">‹</button>
+          <div class="day-head-text">
+            <h2 id="dayTitle" class="display"></h2>
+            <p id="dayMeta" class="day-meta"></p>
+          </div>
+          <button id="nextDay" class="arrow" type="button" aria-label="Next day">›</button>
+        </div>
+        <div id="allDayStrip" class="allday-strip"></div>
+        <div id="timeline" class="timeline"></div>
+      </div>
+
+      <div id="agendaView" hidden></div>
+    </section>
+
+    <!-- Add / edit ---------------------------------------------------- -->
+    <section id="view-edit" class="view" hidden>
+      <h2 id="formTitle" class="section-title">Add an activity</h2>
+      <form id="activityForm" class="card form" novalidate>
+        <label class="field">
+          <span class="label">What</span>
+          <input name="title" type="text" maxlength="200" required placeholder="Dinner at the pub" autocomplete="off">
+        </label>
+
+        <div class="field">
+          <span class="label">Day</span>
+          <div id="formDays" class="form-days"></div>
+        </div>
+
+        <label class="check">
+          <input name="all_day" type="checkbox">
+          <span>All day (no set time)</span>
+        </label>
+
+        <div id="timeFields" class="row">
+          <label class="field">
+            <span class="label">Starts</span>
+            <input name="start_time" type="time" step="300" required>
+          </label>
+          <label class="field">
+            <span class="label">Ends <span class="opt">optional</span></span>
+            <input name="end_time" type="time" step="300">
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="label">Place <span class="opt">optional</span></span>
+          <input name="location_name" type="text" maxlength="200" placeholder="Borough Market" autocomplete="off">
+        </label>
+        <label class="field">
+          <span class="label">Address <span class="opt">optional</span></span>
+          <input name="location_address" type="text" maxlength="2000" placeholder="8 Southwark St, London SE1 1TL" autocomplete="off">
+        </label>
+
+        <label class="field">
+          <span class="label">Booking link <span class="opt">optional</span></span>
+          <input name="booking_url" type="url" maxlength="500" placeholder="https://…" autocomplete="off" inputmode="url">
+        </label>
+
+        <div class="row">
+          <label class="field">
+            <span class="label">Cost each <span class="opt">optional</span></span>
+            <input name="cost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="12.50">
+          </label>
+          <label class="field field-narrow">
+            <span class="label">Currency</span>
+            <input name="currency" type="text" maxlength="8" value="GBP">
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="label">Notes <span class="opt">optional</span></span>
+          <textarea name="notes" rows="3" maxlength="2000" placeholder="Meet by the big tree"></textarea>
+        </label>
+
+        <p id="formError" class="form-error" hidden></p>
+
+        <div class="form-actions">
+          <button id="saveBtn" class="primary-btn" type="submit">Save</button>
+          <button id="cancelBtn" class="ghost-btn wide" type="button">Cancel</button>
+        </div>
+        <button id="deleteBtn" class="danger-btn" type="button" hidden>Delete this activity</button>
+      </form>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <a id="navHome" href="#/home" class="nav-item">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-5v-6H10v6H5a2 2 0 0 1-2-2z"/></svg>
+      <span>Home</span>
+    </a>
+    <a id="navCal" href="#/calendar" class="nav-item">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v17H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 9h16M8 2v5M16 2v5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <span>Calendar</span>
+    </a>
+    <a id="navAdd" href="#/add" class="nav-item nav-add">
+      <span class="plus" aria-hidden="true">+</span>
+      <span>Add</span>
+    </a>
+  </nav>
+</div>
+
+<!-- Fatal fallback ------------------------------------------------------ -->
+<div id="fatal" class="fatal" hidden>
+  <div class="card">
+    <h2 class="display">Something went wrong</h2>
+    <p id="fatalMsg">We couldn't load the trip. Check your connection and try again.</p>
+    <button class="primary-btn" type="button" onclick="location.reload()">Try again</button>
+  </div>
+</div>
+
+<script src="/vendor/leaflet/leaflet.js"></script>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

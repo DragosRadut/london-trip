@@ -1,0 +1,64 @@
+services:
+  app:
+    build: .
+    image: london-trip:latest
+    container_name: london-trip
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: Europe/London          # the app renders Europe/London regardless
+      DATA_DIR: /data
+    # Bound to localhost by default: the Cloudflare tunnel reaches the app over
+    # the compose network, so nothing needs to be exposed to the internet.
+    # Set BIND_ADDR=0.0.0.0 in .env only if you want plain HTTP on a port.
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${HOST_PORT:-8080}:3000"
+    volumes:
+      - trip-data:/data          # SQLite lives here and survives rebuilds
+      - ./seed:/app/seed:ro      # drop a new trip.ics in and re-seed, no rebuild
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 4s
+      retries: 3
+      start_period: 10s
+
+  # Cloudflare Tunnel: HTTPS with no inbound ports and no certificates.
+  # Put TUNNEL_TOKEN in .env, then: docker compose --profile tunnel up -d
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: london-trip-tunnel
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env}
+      # Keep-alives well under Cloudflare's idle timeout, so the live-update
+      # stream is never cut mid-trip.
+      TUNNEL_TRANSPORT_PROTOCOL: auto
+    depends_on:
+      - app
+
+  # Alternative to the tunnel: a domain pointed straight at this server, with
+  # Caddy getting the certificate. Needs ports 80 and 443 open, and
+  # BIND_ADDR=0.0.0.0 removed from the app above. See Caddyfile.
+  #
+  # caddy:
+  #   image: caddy:2-alpine
+  #   container_name: london-trip-caddy
+  #   restart: unless-stopped
+  #   env_file: .env
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   volumes:
+  #     - ./Caddyfile:/etc/caddy/Caddyfile:ro
+  #     - caddy-data:/data
+  #     - caddy-config:/config
+  #   depends_on:
+  #     - app
+
+volumes:
+  trip-data:
+  # caddy-data:
+  # caddy-config:

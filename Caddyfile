@@ -1,0 +1,25 @@
+# Automatic HTTPS for the trip app.
+#
+# 1. Point an A record at this server (for example trip.example.com).
+# 2. Put DOMAIN=trip.example.com and EMAIL=you@example.com in .env.
+# 3. Uncomment the caddy service in docker-compose.yml, remove the app's
+#    "ports:" block, then `docker compose up -d --build`.
+#
+# Plain HTTP on a port works too — just skip all of this and use
+# http://<server-ip>:8080.
+
+{
+	email {$EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Server-Sent Events must not be buffered.
+	@sse path /api/stream
+	reverse_proxy @sse app:3000 {
+		flush_interval -1
+	}
+
+	reverse_proxy app:3000
+}

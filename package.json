@@ -1,0 +1,21 @@
+{
+  "name": "london-trip",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared vacation calendar for the London trip",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/seed.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@fastify/static": "^7.0.4",
+    "better-sqlite3": "^11.5.0",
+    "fastify": "^4.28.1",
+    "leaflet": "^1.9.4",
+    "node-ical": "^0.18.0"
+  }
+}

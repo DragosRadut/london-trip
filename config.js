@@ -1,0 +1,103 @@
+/**
+ * London Trip — the ONE file to edit.
+ *
+ * Dates, participants and stays all live here. Change them, restart the
+ * container (`docker compose restart app`), and the app picks them up.
+ * Nothing else needs touching.
+ */
+
+export const trip = {
+  name: 'London Trip',
+  // Inclusive. The calendar is fixed to these days — no month navigation.
+  startDate: '2026-12-28',
+  endDate: '2027-01-03',
+  timezone: 'Europe/London',
+  currency: 'GBP',
+};
+
+/**
+ * Badges on the day strip. Keys are London dates inside the trip window.
+ */
+export const specialDays = {
+  '2026-12-28': { label: 'Arrival', kind: 'arrival' },
+  '2026-12-31': { label: "New Year's Eve", kind: 'nye' },
+  '2027-01-01': { label: "New Year's Day", kind: 'nyd' },
+  '2027-01-03': { label: 'Departure', kind: 'departure' },
+};
+
+/**
+ * The roster. `id` is used in the database — once the trip has started,
+ * rename freely but DO NOT change an id, or that person's RSVPs detach.
+ * `initials` are shown on avatars; colour is the real identifier.
+ */
+export const participants = [
+  { id: 'andreea', name: 'Andreea', initials: 'AN', color: '#F2A3B3' },
+  { id: 'bogdan',  name: 'Bogdan',  initials: 'BO', color: '#7FD1C1' },
+  { id: 'daria',   name: 'Daria',   initials: 'DA', color: '#F6C453' },
+  { id: 'stefy',   name: 'Stefy',   initials: 'ST', color: '#A8C8FF' },
+  { id: 'andra',   name: 'Andra',   initials: 'AD', color: '#C3A3F2' },
+  { id: 'mario',   name: 'Mario',   initials: 'MO', color: '#8FD17A' },
+  { id: 'costi',   name: 'Costi',   initials: 'CO', color: '#F29D52' },
+  { id: 'matei',   name: 'Matei',   initials: 'MT', color: '#6FC3E8' },
+  { id: 'dragos',  name: 'Dragos',  initials: 'DR', color: '#E8798F' },
+  { id: 'visan',   name: 'Visan',   initials: 'VI', color: '#B9D44C' },
+  { id: 'catalin', name: 'Catalin', initials: 'CA', color: '#D9A6E8' },
+  { id: 'briana',  name: 'Briana',  initials: 'BR', color: '#5FD3A6' },
+];
+
+/**
+ * The two stays.
+ *
+ * TODO: replace address + lat/lng with the real ones.
+ * lat/lng currently point at central London so the maps render something
+ * sensible until then. The Google/Apple Maps buttons fall back to an address
+ * search when lat/lng are null, so you can also just set the address and
+ * leave the coordinates as null.
+ */
+export const stays = [
+  {
+    id: 'stay1',
+    name: "Mara's Home",
+    address: 'TODO: full street address, London, postcode',
+    lat: 51.5074,   // TODO
+    lng: -0.1278,   // TODO
+    notes: 'TODO: check-in time, door code, floor, wifi',
+  },
+  {
+    id: 'stay2',
+    name: "Andreea's Home",
+    address: 'TODO: full street address, London, postcode',
+    lat: 51.5074,   // TODO
+    lng: -0.1278,   // TODO
+    notes: 'TODO: check-in time, door code, floor, wifi',
+  },
+];
+
+/**
+ * Per-event tweaks applied when seeding from the .ics, keyed by the VEVENT
+ * UID. Delete an entry to import that event exactly as Google exported it.
+ */
+export const seedOverrides = {
+  // "Extra" is a shortlist of sights, not a 10:30 slot on arrival day.
+  // Imported as an all-day item so it sits in the top strip instead.
+  '596vijsgn4883qmqd7e87hore9@google.com': {
+    title: 'Extra — shortlist',
+    all_day: true,
+  },
+};
+
+/** Derived: every London date of the trip, in order. */
+export function tripDays() {
+  const days = [];
+  const d = new Date(`${trip.startDate}T12:00:00Z`);
+  const last = `${trip.endDate}`;
+  for (let i = 0; i < 60; i++) {
+    const key = d.toISOString().slice(0, 10);
+    days.push(key);
+    if (key === last) break;
+    d.setUTCDate(d.getUTCDate() + 1);
+  }
+  return days;
+}
+
+export default { trip, specialDays, participants, stays, seedOverrides, tripDays };
