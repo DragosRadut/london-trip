@@ -283,6 +283,16 @@ await app.register(fastifyStatic, {
   root: path.join(ROOT, 'public'),
   prefix: '/',
   index: ['index.html'],
+  // `public, max-age=0` is not enough: Chrome still serves it from memory
+  // cache within a session without asking, and Cloudflare caches .css/.js by
+  // extension. That means a deployed fix can sit unseen behind a stale
+  // stylesheet on a phone that already has the page. `no-cache` forces a
+  // revalidation every time; the ETag makes that a 304 of a few bytes, which
+  // is nothing for twelve people and worth it mid-trip.
+  cacheControl: false,
+  setHeaders(res) {
+    res.setHeader('Cache-Control', 'no-cache');
+  },
 });
 
 /* ------------------------------------------------------------------ start */
