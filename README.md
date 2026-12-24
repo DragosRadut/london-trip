@@ -48,6 +48,17 @@ cd london-trip && git pull && docker compose --profile tunnel up -d --build
 The SQLite database lives in a named Docker volume (`trip-data`), so rebuilds
 never touch your data.
 
+### Which build is a phone running?
+
+The version shows in small type at the bottom of the home page, and in
+`/healthz` as `build`. If someone reports odd behaviour, that number tells you
+in one glance whether their browser is on the current build or a cached one.
+
+`index.html` is served `no-store` and references `/styles.css?v=<version>`, so
+bumping `version` in [package.json](package.json) on a release changes the
+asset URLs and every device picks up the new CSS on its next load. That matters
+on phones, where there is no hard-reload shortcut.
+
 ### Health check
 
 ```bash

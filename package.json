@@ -1,6 +1,6 @@
 {
   "name": "london-trip",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Shared vacation calendar for the London trip",
@@ -10,7 +10,9 @@
     "dev": "node --watch src/server.js",
     "seed": "node src/seed.js"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@fastify/static": "^7.0.4",
     "better-sqlite3": "^11.5.0",

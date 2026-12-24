@@ -169,6 +169,7 @@ a { color: var(--gold); }
   padding: var(--pad);
 }
 .fine { color: var(--ink-faint); font-size: .8rem; margin: 14px 0 0; text-align: center; }
+.build { opacity: .55; font-size: .72rem; font-variant-numeric: tabular-nums; }
 
 /* --- Buttons ------------------------------------------------------------ */
 

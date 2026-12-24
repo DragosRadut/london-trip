@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
@@ -15,6 +16,20 @@ const ROOT = path.resolve(__dirname, '..');
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 const DAYS = tripDays();
+
+const BUILD = JSON.parse(
+  fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8')
+).version;
+
+/**
+ * index.html is read once and the build number stamped into it, so the
+ * stylesheet and script are fetched as /styles.css?v=1.1.0. A deploy changes
+ * those URLs, which is the only reliable way to get a phone that already has
+ * the page to pick up new CSS. The page itself is never cached.
+ */
+const INDEX_HTML = fs
+  .readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'index.html'), 'utf8')
+  .replaceAll('__BUILD__', BUILD);
 
 const app = Fastify({
   logger: { level: process.env.LOG_LEVEL || 'info' },
@@ -165,10 +180,19 @@ function activityFromBody(body = {}) {
 
 /* ----------------------------------------------------------------- routes */
 
+for (const route of ['/', '/index.html']) {
+  app.get(route, async (req, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    reply.type('text/html; charset=utf-8');
+    return INDEX_HTML;
+  });
+}
+
 app.get('/healthz', async () => {
   const { n } = db.prepare('SELECT COUNT(*) AS n FROM activities').get();
   return {
     ok: true,
+    build: BUILD,
     now_utc: new Date().toISOString(),
     london_day: londonDayKey(new Date()),
     activities: n,
@@ -282,7 +306,7 @@ setInterval(() => hub.heartbeat(), 25_000).unref();
 await app.register(fastifyStatic, {
   root: path.join(ROOT, 'public'),
   prefix: '/',
-  index: ['index.html'],
+  index: false,
   // `public, max-age=0` is not enough: Chrome still serves it from memory
   // cache within a session without asking, and Cloudflare caches .css/.js by
   // extension. That means a deployed fix can sit unseen behind a stale
@@ -304,7 +328,7 @@ try {
 }
 
 await app.listen({ port: PORT, host: HOST });
-app.log.info(`London Trip ready — ${DAYS.length} days, ${participants.length} people`);
+app.log.info(`London Trip v${BUILD} ready — ${DAYS.length} days, ${participants.length} people`);
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, async () => {
