@@ -412,8 +412,19 @@ function renderStays() {
       requestAnimationFrame(() => {
         if (mapInstances.has(stay.id) || !window.L || !document.getElementById(mapId)) return;
         try {
-          const map = L.map(mapId, { scrollWheelZoom: false, attributionControl: true })
-            .setView([stay.lat, stay.lng], 15);
+          // A preview, not a map to explore: Leaflet puts `touch-action: none`
+          // on a draggable container, which makes a finger starting here pan
+          // the map instead of scrolling the page. Tap a Maps button for the
+          // real thing; the zoom buttons still work for orientation.
+          const map = L.map(mapId, {
+            attributionControl: true,
+            dragging: false,
+            touchZoom: false,
+            scrollWheelZoom: false,
+            doubleClickZoom: false,
+            boxZoom: false,
+            keyboard: false,
+          }).setView([stay.lat, stay.lng], 15);
           L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',

@@ -48,35 +48,34 @@ export const participants = [
 /**
  * The two stays.
  *
- * TODO: replace address + lat/lng with the real ones.
- * lat/lng currently point at central London so the maps render something
- * sensible until then. The Google/Apple Maps buttons fall back to an address
- * search when lat/lng are null, so you can also just set the address and
- * leave the coordinates as null.
+ * The Google Maps and Apple Maps buttons search on the address text, so they
+ * land exactly right whatever the coordinates say. lat/lng only position the
+ * little preview map on the home page.
+ *
+ * TODO: the coordinates below are eyeballed to the right street, not surveyed.
+ * To make the pin exact: open Google Maps, right-click the building, click the
+ * lat/lng at the top of the menu to copy it, paste it here, then
+ * `docker compose restart app`. No rebuild needed.
  */
 export const stays = [
   {
     id: 'stay1',
     name: "Mara's Home",
-    address: 'TODO: full street address, London, postcode',
-    lat: 51.5074,   // TODO
-    lng: -0.1278,   // TODO
+    address: 'Flat 19, Bronwen Court, Grove End Road, London NW8 9HH',
+    lat: 51.5312,   // TODO: approximate — Grove End Road, St John's Wood
+    lng: -0.1752,   // TODO
     notes: 'TODO: check-in time, door code, floor, wifi',
   },
   {
     id: 'stay2',
     name: "Andreea's Home",
-    address: 'TODO: full street address, London, postcode',
-    lat: 51.5074,   // TODO
-    lng: -0.1278,   // TODO
+    address: 'Ambassador Building, Embassy Gardens, Nine Elms, London SW11 7BN',
+    lat: 51.4813,   // TODO: approximate — Embassy Gardens, Nine Elms
+    lng: -0.1310,   // TODO
     notes: 'TODO: check-in time, door code, floor, wifi',
   },
 ];
 
-/**
- * Per-event tweaks applied when seeding from the .ics, keyed by the VEVENT
- * UID. Delete an entry to import that event exactly as Google exported it.
- */
 export const seedOverrides = {
   // "Extra" is a shortlist of sights, not a 10:30 slot on arrival day.
   // Imported as an all-day item so it sits in the top strip instead.
