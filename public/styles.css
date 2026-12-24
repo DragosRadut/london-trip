@@ -336,7 +336,12 @@ a { color: var(--gold); }
   font-size: .6rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
   color: var(--gold); flex: none;
 }
-.allday-item .t { font-weight: 600; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; }
+.allday-item .t {
+  flex: 1 1 auto; min-width: 0;
+  font-weight: 600; font-size: .92rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.allday-item .avatar-row { flex: none; margin-top: 0; }
 
 /* --- Timeline ---------------------------------------------------------------- */
 
@@ -373,11 +378,22 @@ a { color: var(--gold); }
   text-align: left; color: var(--ink);
 }
 .ev.mine { border-left-color: var(--pine-bright); background: #16243A; }
-.ev .ev-time { font-size: .7rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.ev .ev-time {
+  flex: none;
+  font-size: .7rem; color: var(--ink-faint); font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* flex: none matters. A flex item with overflow:hidden gets an automatic
+   minimum size of 0, not its content height, so the title box was being
+   squashed to fit the avatars and the text clipped through the middle of a
+   line. Let it keep its height; anything past the bottom of the event clips
+   at the box edge, which is what a calendar should do. */
 .ev .ev-title {
+  flex: none;
   font-weight: 650; font-size: .88rem; line-height: 1.25;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
+.ev .avatar-row { flex: none; }
 .ev .ev-foot { display: flex; align-items: center; gap: 3px; margin-top: 4px; flex-wrap: wrap; }
 .ev .ev-foot .avatar { width: 18px; height: 18px; font-size: .5rem; }
 .ev .ev-more { font-size: .66rem; color: var(--ink-faint); }

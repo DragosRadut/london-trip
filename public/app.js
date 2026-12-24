@@ -559,6 +559,16 @@ function renderDayView() {
     const compact = item.cols > 2 || h < 56;
     const foot = attendeeRow(a, item.cols > 1 ? 3 : 6);
 
+    // Avatars only where there is genuinely room for them. Below this the
+    // count on the time line carries the same information in one line, so a
+    // short event can never have its title crowded.
+    const showFaces = !compact && !foot.empty && h >= 104;
+
+    let when = a.end_utc ? `${hhmmIn(a.start_utc)}–${hhmmIn(a.end_utc)}` : hhmmIn(a.start_utc);
+    if (foot.ins) when += ` · ${foot.ins} in`;
+    // Only in a full-width box; in a split column it just ellipsises away.
+    if (foot.maybes && !compact && item.cols === 1) when += ` · ${foot.maybes} maybe`;
+
     events.appendChild(el('button', {
       class: `ev${isMine(a) ? ' mine' : ''}${compact ? ' compact' : ''}`,
       type: 'button',
@@ -566,12 +576,9 @@ function renderDayView() {
            + `width:calc(${widthPct}% - 4px);border-left-color:${rsvpColor(a)}`,
       onclick: () => openSheet(a),
     }, [
-      el('span', {
-        class: 'ev-time',
-        text: a.end_utc ? `${hhmmIn(a.start_utc)}–${hhmmIn(a.end_utc)}` : hhmmIn(a.start_utc),
-      }),
+      el('span', { class: 'ev-time', text: when }),
       el('span', { class: 'ev-title', text: a.title }),
-      !compact && !foot.empty ? foot.row : null,
+      showFaces ? foot.row : null,
     ]));
   }
   timeline.appendChild(events);
