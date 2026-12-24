@@ -6,7 +6,7 @@
  * rule that one bad VEVENT must never sink the rest of the file.
  */
 import ical from 'node-ical';
-import { trip, stays, tripDays, seedOverrides } from '../config.js';
+import { trip, stays, tripDays, seedOverrides, seedTimeShiftMinutes } from '../config.js';
 import { londonDayKey, londonWallToUtc, addDays } from './time.js';
 
 const TAG = /<[^>]*>/g;
@@ -138,12 +138,17 @@ function toActivity(ev, occ, days) {
   if (allDayRaw) {
     // DATE values carry no time. Read the calendar date off the raw value and
     // anchor it to London midnight so it cannot drift a day either way.
+    // Never shifted: an all-day event has no clock time to correct.
     day = occ.start.toISOString().slice(0, 10);
     startUtc = londonWallToUtc(day, 0, 0).toISOString();
   } else {
-    day = londonDayKey(occ.start);
-    startUtc = new Date(occ.start).toISOString();
-    if (occ.end) endUtc = new Date(occ.end).toISOString();
+    const shift = (Number(seedTimeShiftMinutes) || 0) * 60000;
+    const start = new Date(occ.start.getTime() + shift);
+    startUtc = start.toISOString();
+    // The day comes off the SHIFTED start, so an event pushed past midnight
+    // lands on the day it actually happens, not the one Google exported.
+    day = londonDayKey(start);
+    if (occ.end) endUtc = new Date(occ.end.getTime() + shift).toISOString();
   }
 
   if (!days.includes(day)) return null;

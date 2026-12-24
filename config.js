@@ -76,6 +76,24 @@ export const stays = [
   },
 ];
 
+/**
+ * Minutes added to every timed event when seeding from the .ics.
+ *
+ * The export carries UTC values (`DTSTART:20261228T200000Z`), and London in
+ * winter is GMT, so those numbers look like London clock times already. They
+ * are not: the events were entered while Google Calendar was displaying
+ * Europe/Bucharest, so Google stored them two hours earlier than the numbers
+ * that were typed — and the typed numbers are the London times we want.
+ *
+ * Set this to 0 if you ever re-export from a calendar whose display timezone
+ * is Europe/London. All-day events are never shifted.
+ */
+export const seedTimeShiftMinutes = 120;
+
+/**
+ * Per-event tweaks applied when seeding from the .ics, keyed by the VEVENT
+ * UID. Delete an entry to import that event exactly as Google exported it.
+ */
 export const seedOverrides = {
   // "Extra" is a shortlist of sights, not a 10:30 slot on arrival day.
   // Imported as an all-day item so it sits in the top strip instead.
@@ -99,4 +117,7 @@ export function tripDays() {
   return days;
 }
 
-export default { trip, specialDays, participants, stays, seedOverrides, tripDays };
+export default {
+  trip, specialDays, participants, stays,
+  seedOverrides, seedTimeShiftMinutes, tripDays,
+};

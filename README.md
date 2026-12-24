@@ -147,6 +147,21 @@ Recurring events are expanded to their occurrences inside the trip window only.
 **After the seed, this app is the source of truth.** Editing the Google Calendar
 changes nothing here unless you export and re-seed.
 
+### The two-hour shift
+
+`seedTimeShiftMinutes` in [config.js](config.js) is set to **120**, and every
+timed event from the .ics gets two hours added on import.
+
+The export stores UTC (`DTSTART:20261228T200000Z`) and London in winter is GMT,
+so those numbers look like London clock times already — but they are not. The
+events were typed while Google Calendar was displaying Europe/Bucharest, so
+Google stored them two hours earlier than the numbers that were typed, and the
+typed numbers are the London times we want. The landing at Stansted reads 22:00
+in the app, matching what Google shows.
+
+Set it to `0` if you ever re-export from a calendar whose display timezone is
+Europe/London, then re-run the seed. All-day events are never shifted.
+
 ### Per-event tweaks
 
 `seedOverrides` at the bottom of [config.js](config.js) adjusts individual events
