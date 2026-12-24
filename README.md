@@ -85,11 +85,10 @@ Three things to know:
 
 - **Participant `id`s are permanent.** Rename a person freely; change their `id`
   and their RSVPs detach from them.
-- **The stays still have `TODO` placeholders.** Replace the address and the
-  lat/lng for `Mara's Home` and `Andreea's Home`. Until then both maps point at
-  Trafalgar Square. If you only have an address and no coordinates, set `lat` and
-  `lng` to `null` — the Google and Apple Maps buttons fall back to an address
-  search, and the embedded map is skipped.
+- **The stays need no coordinates.** `lat`/`lng` are `null` on purpose: the
+  Maps buttons then search on the address text, which lands on the building.
+  Set them only if you have exact ones — a rough coordinate drops the pin near
+  the building rather than on it, which is worse.
 - **Dates are fixed to the seven trip days.** No month navigation anywhere.
   Change `startDate` / `endDate` and the day strip, the agenda and the add form
   all follow.
@@ -259,7 +258,10 @@ rm -rf ./data && DATA_DIR=./data npm run seed -- --file seed/trip.ics
 
 ## Known gaps
 
-- The two stays are `TODO` placeholders in [config.js](config.js).
+- The stays show an address and map buttons, no embedded map. The buttons
+  search on the address text, so they land on the right building without any
+  coordinates. Add a `notes` line in [config.js](config.js) once you have the
+  check-in time, door code or wifi.
 - None of the imported events carry a `LOCATION`, so none of them have map
   buttons yet. Add a place or an address to an activity in the app and the
   Google and Apple Maps buttons appear on it.

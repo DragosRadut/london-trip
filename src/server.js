@@ -285,13 +285,6 @@ await app.register(fastifyStatic, {
   index: ['index.html'],
 });
 
-// Leaflet is served from node_modules — self-hosted, no CDN, no API key.
-await app.register(fastifyStatic, {
-  root: path.join(ROOT, 'node_modules', 'leaflet', 'dist'),
-  prefix: '/vendor/leaflet/',
-  decorateReply: false,
-});
-
 /* ------------------------------------------------------------------ start */
 
 try {

@@ -375,11 +375,9 @@ function rsvpRow(a) {
 
 /* -------------------------------------------------------------------- stays */
 
-const mapInstances = new Map();
-
 function renderStays() {
   const wrap = $('#stays');
-  if (wrap.dataset.done === '1') return;   // Leaflet maps are built once
+  if (wrap.dataset.done === '1') return;   // the stays never change at runtime
   wrap.textContent = '';
 
   for (const stay of S.stays) {
@@ -388,10 +386,7 @@ function renderStays() {
     card.appendChild(el('p', { class: 'addr', text: stay.address }));
     if (stay.notes) card.appendChild(el('p', { class: 'notes', text: stay.notes }));
 
-    const mapId = `map-${stay.id}`;
     const hasCoords = Number.isFinite(stay.lat) && Number.isFinite(stay.lng);
-    if (hasCoords) card.appendChild(el('div', { class: 'map', id: mapId }));
-
     const q = stay.address || stay.name;
     const gmaps = hasCoords
       ? `https://www.google.com/maps/search/?api=1&query=${stay.lat},${stay.lng}`
@@ -407,33 +402,6 @@ function renderStays() {
     ]));
 
     wrap.appendChild(card);
-
-    if (hasCoords) {
-      requestAnimationFrame(() => {
-        if (mapInstances.has(stay.id) || !window.L || !document.getElementById(mapId)) return;
-        try {
-          // A preview, not a map to explore: Leaflet puts `touch-action: none`
-          // on a draggable container, which makes a finger starting here pan
-          // the map instead of scrolling the page. Tap a Maps button for the
-          // real thing; the zoom buttons still work for orientation.
-          const map = L.map(mapId, {
-            attributionControl: true,
-            dragging: false,
-            touchZoom: false,
-            scrollWheelZoom: false,
-            doubleClickZoom: false,
-            boxZoom: false,
-            keyboard: false,
-          }).setView([stay.lat, stay.lng], 15);
-          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-          }).addTo(map);
-          L.marker([stay.lat, stay.lng]).addTo(map).bindPopup(stay.name);
-          mapInstances.set(stay.id, map);
-        } catch { /* a map that fails to draw must not break the page */ }
-      });
-    }
   }
   wrap.dataset.done = '1';
 }

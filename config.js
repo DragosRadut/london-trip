@@ -46,33 +46,32 @@ export const participants = [
 ];
 
 /**
- * The two stays.
+ * The two stays. Shown on the home page with an address and map buttons.
  *
- * The Google Maps and Apple Maps buttons search on the address text, so they
- * land exactly right whatever the coordinates say. lat/lng only position the
- * little preview map on the home page.
+ * lat/lng are deliberately null: with no coordinates the Google and Apple Maps
+ * buttons search on the address text, which lands on the right building. A
+ * rough coordinate would drop the pin near it instead, which is worse. Set
+ * them only if you have exact ones.
  *
- * TODO: the coordinates below are eyeballed to the right street, not surveyed.
- * To make the pin exact: open Google Maps, right-click the building, click the
- * lat/lng at the top of the menu to copy it, paste it here, then
- * `docker compose restart app`. No rebuild needed.
+ * `notes` appears as a highlighted line under the address — use it for the
+ * check-in time, door code, floor or wifi. Leave it null to show nothing.
  */
 export const stays = [
   {
     id: 'stay1',
     name: "Mara's Home",
     address: 'Flat 19, Bronwen Court, Grove End Road, London NW8 9HH',
-    lat: 51.5312,   // TODO: approximate — Grove End Road, St John's Wood
-    lng: -0.1752,   // TODO
-    notes: 'TODO: check-in time, door code, floor, wifi',
+    lat: null,
+    lng: null,
+    notes: null,
   },
   {
     id: 'stay2',
     name: "Andreea's Home",
     address: 'Ambassador Building, Embassy Gardens, Nine Elms, London SW11 7BN',
-    lat: 51.4813,   // TODO: approximate — Embassy Gardens, Nine Elms
-    lng: -0.1310,   // TODO
-    notes: 'TODO: check-in time, door code, floor, wifi',
+    lat: null,
+    lng: null,
+    notes: null,
   },
 ];
 
