@@ -106,6 +106,49 @@ Three things to know:
 
 ---
 
+## The shared photo album
+
+Photos live in a Google Photos shared album, not in this app. Paste the link
+into `gallery.url` in [config.js](config.js) and a **Photos** button appears in
+the bottom nav plus a card on the home page. Leave it `null` and both stay
+hidden — safe to deploy before the album exists.
+
+```js
+export const gallery = {
+  url: 'https://photos.app.goo.gl/xxxxxxxxxxxx',
+  ...
+};
+```
+
+The link must start with `https://`. Anything else is ignored and the button
+stays hidden; the container logs a warning at startup saying so.
+
+**Tell everyone to set Original quality before the trip.** Google Photos
+defaults to "Storage saver", which re-encodes to 16 MP and 1080p, and
+switching afterwards does not restore anything already uploaded:
+
+> Google Photos → Settings → Backup → Backup quality → **Original quality**
+
+Each person's uploads count against their own 15 GB, so the album costs the
+organiser nothing.
+
+### Why not upload inside this app
+
+Two reasons, both load-bearing:
+
+- **Cloudflare caps proxied request bodies at 100 MB on the free plan**, and
+  tunnel traffic is proxied by definition. Photos fit; a minute of 4K video
+  does not, and would fail with a `413`. Raising the cap is Enterprise-only.
+- **Browsers cannot upload in the background.** A phone app keeps uploading
+  while locked and resumes after a dropped connection. A browser tab has to
+  stay open and awake, which is exactly what will not happen at 1am on hotel
+  wifi.
+
+Self-hosting the gallery later (Immich is the obvious target) is a reasonable
+project, but it inherits the same 100 MB video problem through the tunnel.
+
+---
+
 ## The seed
 
 [seed/trip.ics](seed/trip.ics) is the Google Calendar export. It is read:

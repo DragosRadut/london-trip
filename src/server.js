@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import Fastify from 'fastify';
 import fastifyStatic from '@fastify/static';
 
-import { trip, specialDays, participants, stays, tripDays } from '../config.js';
+import { trip, specialDays, participants, stays, gallery, tripDays } from '../config.js';
 import { openDb } from './db.js';
 import { createHub } from './sse.js';
 import { seedIfEmpty, resolveSeedFile } from './seed.js';
@@ -16,6 +16,27 @@ const ROOT = path.resolve(__dirname, '..');
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 const DAYS = tripDays();
+
+/**
+ * The gallery link is typed by hand into config.js, so a typo should not be
+ * able to put a `javascript:` URL into an anchor on every phone. Anything
+ * that is not plain http(s) is treated as "no album configured".
+ */
+const GALLERY = (() => {
+  const g = gallery || {};
+  let url = null;
+  try {
+    const u = new URL(String(g.url || ''));
+    if (u.protocol === 'http:' || u.protocol === 'https:') url = u.href;
+  } catch { /* not a URL — leave it null */ }
+  if (!url && g.url) {
+    // Set but unusable — almost always a missing https:// on the front.
+    console.warn(`[config] gallery.url is not a http(s) link: ${g.url} — the Photos button stays hidden`);
+  }
+  return url
+    ? { url, label: g.label || 'Shared album', note: g.note || null }
+    : null;
+})();
 
 const BUILD = JSON.parse(
   fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8')
@@ -206,6 +227,7 @@ app.get('/api/bootstrap', async () => ({
   specialDays,
   participants,
   stays,
+  gallery: GALLERY,
   rev: hub.rev,
   ...readState(),
 }));

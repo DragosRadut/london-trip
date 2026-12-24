@@ -102,6 +102,28 @@ export const seedOverrides = {
   },
 };
 
+/**
+ * The shared photo album.
+ *
+ * Paste the share link below and a Gallery button appears in the bottom nav
+ * and on the home page. Leave `url` as null and both vanish — the app is
+ * otherwise unchanged, so it is safe to ship before the album exists.
+ *
+ * Google Photos: open the album, Share, "Create link", and make sure
+ * collaboration is on so everyone can add their own photos.
+ *
+ * QUALITY: tell everyone to set Google Photos -> Settings -> Backup ->
+ * Backup quality -> "Original quality" BEFORE the trip. The default
+ * ("Storage saver") re-encodes to 16 MP and 1080p, and switching afterwards
+ * does not restore anything already uploaded. Each person's uploads count
+ * against their own 15 GB, not yours.
+ */
+export const gallery = {
+  url: null,   // e.g. 'https://photos.app.goo.gl/xxxxxxxxxxxx'
+  label: 'Shared album',
+  note: 'Everyone drops their photos here. Set your Google Photos backup quality to "Original" so nothing gets squashed.',
+};
+
 /** Derived: every London date of the trip, in order. */
 export function tripDays() {
   const days = [];
@@ -117,6 +139,6 @@ export function tripDays() {
 }
 
 export default {
-  trip, specialDays, participants, stays,
+  trip, specialDays, participants, stays, gallery,
   seedOverrides, seedTimeShiftMinutes, tripDays,
 };

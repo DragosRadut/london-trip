@@ -90,7 +90,7 @@ function saveMe(id) { store.set('ldn.who', id); writeCookie('ldn_who', id); }
 /* ------------------------------------------------------------------- state */
 
 const S = {
-  trip: null, days: [], specialDays: {}, participants: [], stays: [],
+  trip: null, days: [], specialDays: {}, participants: [], stays: [], gallery: null,
   activities: [], rsvps: [], rev: 0,
   me: loadMe(),
   view: store.get('ldn.view', 'day'),
@@ -403,6 +403,55 @@ function renderStays() {
 
     wrap.appendChild(card);
   }
+  wrap.dataset.done = '1';
+}
+
+/* ------------------------------------------------------------------ gallery */
+
+/**
+ * The shared photo album. The server hands over a null gallery when no link
+ * is configured, in which case the nav button and the home card stay hidden
+ * and nothing else on the page moves.
+ */
+function renderGallery() {
+  const wrap = $('#gallery');
+  const nav = $('#navGallery');
+  const title = $('#galleryTitle');
+  const g = S.gallery;
+
+  if (!g || !g.url) {
+    wrap.textContent = '';
+    wrap.hidden = true;
+    title.hidden = true;
+    nav.hidden = true;
+    nav.removeAttribute('href');
+    return;
+  }
+
+  nav.href = g.url;
+  nav.hidden = false;
+  title.hidden = false;
+  wrap.hidden = false;
+
+  if (wrap.dataset.done === '1') return;   // the link never changes at runtime
+  wrap.textContent = '';
+
+  const card = el('div', { class: 'card stay' });
+  card.appendChild(el('h3', { text: g.label || 'Shared album' }));
+  if (g.note) card.appendChild(el('p', { class: 'notes', text: g.note }));
+
+  card.appendChild(el('div', { class: 'link-row' }, [
+    el('a', {
+      class: 'link-btn gold', href: g.url,
+      target: '_blank', rel: 'noopener noreferrer', text: 'Open album',
+    }),
+    el('button', {
+      class: 'link-btn', type: 'button', text: 'Copy link',
+      onclick: () => copyText(g.url),
+    }),
+  ]));
+
+  wrap.appendChild(card);
   wrap.dataset.done = '1';
 }
 
@@ -924,6 +973,7 @@ function doRender() {
   if (S.route === 'home') {
     renderUpcoming();
     renderStays();
+    renderGallery();
   } else if (S.route === 'calendar') {
     if (!S.selectedDay || !S.days.includes(S.selectedDay)) S.selectedDay = defaultDay();
     $('#tabDay').setAttribute('aria-selected', String(S.view === 'day'));
@@ -1099,6 +1149,7 @@ async function boot() {
     S.specialDays = data.specialDays || {};
     S.participants = data.participants || [];
     S.stays = data.stays || [];
+    S.gallery = data.gallery || null;
     S.activities = data.activities || [];
     S.rsvps = data.rsvps || [];
     S.rev = data.rev || 0;
