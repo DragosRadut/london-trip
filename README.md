@@ -15,6 +15,19 @@ The app is published through a **Cloudflare Tunnel**: the server makes an
 outbound connection to Cloudflare, so no inbound port is opened and there is no
 certificate to install or renew.
 
+In the Cloudflare dashboard, the tunnel's public hostname points at the app
+over the compose network:
+
+| Field | Value |
+|---|---|
+| Subdomain / Domain | `trip` / your domain |
+| URL (service) | `http://app:3000` |
+
+`app` is the compose service name, so cloudflared resolves it on the shared
+network. `localhost:3000` would be the cloudflared container itself and gives a
+Cloudflare 502. The scheme is required by the dashboard, and it is `http://`:
+TLS ends at Cloudflare's edge, and this hop never leaves the Docker network.
+
 ```bash
 ssh root@main-wolf-srv
 git clone https://github.com/<you>/london-trip.git
